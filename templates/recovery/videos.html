@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Video Recovery Center — DeepRecover AI{% endblock %}
+{% block page_title %}Video Recovery Center{% endblock %}
+
+{% block content %}
+<div class="dr-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small text-secondary">Search Filename</label>
+            <input type="text" name="q" class="form-control form-control-sm" value="{{ filters.q }}" placeholder="e.g. VID_2026">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-secondary">Format</label>
+            <select name="format" class="form-select form-select-sm">
+                <option value="">All Formats</option>
+                {% for f in formats %}
+                    <option value="{{ f }}" {% if filters.format == f %}selected{% endif %}>{{ f }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-dr-primary btn-sm">Filter</button>
+        </div>
+    </form>
+</div>
+
+{% if videos %}
+<form method="post" action="{% url 'recovery:export_selected' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next_page" value="recovery:videos">
+    <div class="d-flex justify-content-end gap-2 mb-3">
+        <button type="submit" name="export_action" value="folder" class="btn btn-outline-info btn-sm">
+            <i class="bi bi-folder-symlink me-1"></i> Export to Safe Folder
+        </button>
+        <button type="submit" name="export_action" value="zip" class="btn btn-dr-primary btn-sm">
+            <i class="bi bi-file-earmark-zip me-1"></i> Download Selected (.zip)
+        </button>
+    </div>
+
+    <div class="row g-3 mb-4">
+        {% for vid in videos %}
+            <div class="col-md-6 col-lg-4">
+                <div class="dr-card p-3 h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="form-check">
+                            <input type="checkbox" name="file_ids" value="{{ vid.id }}" class="form-check-input media-select-checkbox" id="vid_{{ vid.id }}">
+                            <label class="form-check-label small fw-semibold" for="vid_{{ vid.id }}">{{ vid.original_filename|truncatechars:28 }}</label>
+                        </div>
+                        {% if vid.integrity.status == 'valid' %}
+                            <span class="badge bg-success bg-opacity-25 text-success">Valid</span>
+                        {% else %}
+                            <span class="badge bg-danger bg-opacity-25 text-danger">{{ vid.integrity.get_status_display }}</span>
+                        {% endif %}
+                    </div>
+                    <video controls preload="metadata" class="w-100 rounded mb-2" style="max-height: 180px; background: #000;">
+                        <source src="{{ vid.stored_file.url }}">
+                    </video>
+                    <div class="small text-secondary d-flex justify-content-between">
+                        <span>Format: {{ vid.detected_format }}</span>
+                        <span>Size: {{ vid.file_size|filesizeformat }}</span>
+                    </div>
+                    <div class="small text-secondary d-flex justify-content-between mt-1">
+                        <span>Resolution: {{ vid.metadata.resolution_label|default:"Unknown" }}</span>
+                        <span>Duration: {% if vid.metadata.duration_seconds %}{{ vid.metadata.duration_seconds }}s{% else %}N/A{% endif %}</span>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</form>
+{% else %}
+    {% include 'includes/_empty_state.html' with icon='bi-film' title='No videos discovered yet' description='Upload videos or scan an accessible folder in the Scan Center.' action_url='/scanner/' action_label='Go to Scan Center' %}
+{% endif %}
+{% endblock %}

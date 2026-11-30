@@ -1,0 +1,34 @@
+<header class="dr-topbar d-flex align-items-center justify-content-between px-3 px-lg-4">
+    <div class="d-flex align-items-center gap-3">
+        <button id="sidebarToggle" class="btn btn-outline-secondary btn-sm d-lg-none" type="button">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+        <span class="fw-semibold text-light">{% block page_title %}DeepRecover AI{% endblock %}</span>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 gap-sm-3">
+        <button type="button" class="btn btn-outline-secondary btn-sm dr-theme-toggle" title="Toggle Dark/Light Mode">
+            <i class="bi bi-sun"></i> <span class="dr-theme-label d-none d-md-inline">Light</span>
+        </button>
+        <a href="{% url 'scanner:index' %}" class="btn btn-dr-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> New Scan
+        </a>
+        <div class="dropdown">
+            <button class="btn btn-outline-secondary btn-sm dropdown-toggle text-light" type="button" data-bs-toggle="dropdown">
+                <i class="bi bi-person-circle me-1"></i> {{ user.username }}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
+                <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form method="post" action="{% url 'accounts:logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="dropdown-item text-danger">
+                            <i class="bi bi-box-arrow-right me-2"></i>Logout
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>

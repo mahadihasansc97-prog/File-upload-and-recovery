@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Scan Center — DeepRecover AI{% endblock %}
+{% block page_title %}Smart Media Scan Center{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="dr-card p-4 h-100">
+            <h5 class="fw-semibold mb-2"><i class="bi bi-cloud-upload text-info me-2"></i>Manual Media Upload</h5>
+            <p class="text-secondary small">Upload photos or videos (JPG, PNG, WEBP, GIF, BMP, TIFF, MP4, MOV, AVI, MKV, 3GP).</p>
+            <form method="post" action="{% url 'scanner:upload_scan' %}" enctype="multipart/form-data" data-loading="Uploading and analyzing media files...">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <input type="file" name="media_files" class="form-control" multiple required>
+                </div>
+                <button type="submit" class="btn btn-dr-primary w-100">Upload &amp; Scan</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="dr-card p-4 h-100">
+            <h5 class="fw-semibold mb-2"><i class="bi bi-sd-card text-warning me-2"></i>SD Card / Accessible Folder</h5>
+            <p class="text-secondary small">Scan a mounted SD card drive (e.g. <code>E:\DCIM</code>) or user-selected accessible folder.</p>
+            <form method="post" action="{% url 'scanner:folder_scan' %}" data-loading="Scanning accessible folder...">
+                {% csrf_token %}
+                <div class="mb-2">
+                    <select name="source_type" class="form-select form-select-sm">
+                        <option value="sdcard">SD / Memory Card</option>
+                        <option value="local_folder">Local Accessible Folder</option>
+                        <option value="adb">ADB Imported Folder</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <input type="text" name="folder_path" class="form-control" value="{{ prefill_folder }}" placeholder="e.g. E:\DCIM" required>
+                </div>
+                <button type="submit" class="btn btn-dr-primary w-100">Scan Folder</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="dr-card p-4 h-100">
+            <h5 class="fw-semibold mb-2"><i class="bi bi-file-zip text-success me-2"></i>Backup Archive (.zip)</h5>
+            <p class="text-secondary small">Safely extract and inspect media inside a ZIP backup archive without altering the archive.</p>
+            <form method="post" action="{% url 'scanner:backup_scan' %}" enctype="multipart/form-data" data-loading="Extracting and scanning backup archive...">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <input type="file" name="backup_archive" accept=".zip" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-dr-primary w-100">Scan Backup Archive</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="dr-card p-4">
+    <h5 class="fw-semibold mb-3">Recent Scan Sessions</h5>
+    {% if recent_scans %}
+        <div class="table-responsive">
+            <table class="table table-dr table-hover align-middle mb-0 small">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Source</th>
+                        <th>Status</th>
+                        <th>Progress</th>
+                        <th>Photos / Videos</th>
+                        <th>Valid / Corrupted</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in recent_scans %}
+                        <tr>
+                            <td>#{{ s.id }}</td>
+                            <td>{{ s.get_source_type_display }}<br><span class="text-secondary">{{ s.source_label|truncatechars:40 }}</span></td>
+                            <td><span class="badge bg-secondary">{{ s.get_status_display }}</span></td>
+                            <td style="min-width: 120px;">
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-info" style="width: {{ s.progress_percent }}%;"></div>
+                                </div>
+                                <span class="text-secondary">{{ s.progress_percent }}%</span>
+                            </td>
+                            <td>{{ s.photos_found }} / {{ s.videos_found }}</td>
+                            <td>{{ s.valid_files }} / {{ s.corrupted_files }}</td>
+                            <td>
+                                {% if s.status == 'running' or s.status == 'pending' %}
+                                    <form method="post" action="{% url 'scanner:cancel_scan' s.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-secondary">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-secondary small mb-0">No scan sessions yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

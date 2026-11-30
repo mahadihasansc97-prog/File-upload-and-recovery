@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}AI Media Analysis — DeepRecover AI{% endblock %}
+{% block page_title %}AI Media Analysis (Experimental Estimates){% endblock %}
+
+{% block content %}
+<div class="alert alert-info bg-opacity-10 border-info border-opacity-25 small mb-4">
+    <i class="bi bi-cpu me-1"></i>
+    <strong>Analytical Transparency:</strong> Quality scores and visual categories are heuristic/OpenCV estimates, not guaranteed recovery probabilities.
+</div>
+
+{% if results %}
+    <div class="dr-card p-4">
+        <div class="table-responsive">
+            <table class="table table-dr table-hover align-middle mb-0 small">
+                <thead>
+                    <tr>
+                        <th>File</th>
+                        <th>Estimated Category</th>
+                        <th>Quality Score</th>
+                        <th>Confidence</th>
+                        <th>Explanation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in results %}
+                        <tr>
+                            <td class="fw-semibold">{{ r.media_file.original_filename }}</td>
+                            <td><span class="badge bg-primary bg-opacity-25 text-info">{{ r.visual_category }}</span></td>
+                            <td>{{ r.quality_score }} / 100</td>
+                            <td>{{ r.confidence_score }}</td>
+                            <td class="text-secondary">{{ r.confidence_explanation }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    {% include 'includes/_empty_state.html' with icon='bi-cpu' title='No AI analysis results yet' description='Scan or upload media files to generate quality and category estimates.' action_url='/scanner/' action_label='Open Scan Center' %}
+{% endif %}
+{% endblock %}

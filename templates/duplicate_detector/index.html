@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Duplicate Detection — DeepRecover AI{% endblock %}
+{% block page_title %}Duplicate Detection{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-secondary small mb-0">Exact SHA-256 and perceptual hash groups. DeepRecover AI never deletes your files automatically.</p>
+    <form method="post" action="{% url 'duplicate_detector:rescan' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-dr-primary btn-sm">Re-scan Duplicates</button>
+    </form>
+</div>
+
+{% if groups %}
+    {% for grp in groups %}
+        <div class="dr-card p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-semibold">{{ grp.get_group_type_display }}</span>
+                <span class="badge bg-warning bg-opacity-25 text-warning">{{ grp.file_count }} copies</span>
+            </div>
+            <div class="row g-2">
+                {% for member in grp.members.all %}
+                    <div class="col-md-4">
+                        <div class="p-2 rounded border border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                            <div class="text-truncate me-2 small">
+                                <div class="fw-semibold text-truncate">{{ member.media_file.original_filename }}</div>
+                                <div class="text-secondary">{{ member.media_file.file_size|filesizeformat }}</div>
+                            </div>
+                            {% if member.is_marked_keep %}
+                                <span class="badge bg-success">Keep</span>
+                            {% else %}
+                                <form method="post" action="{% url 'duplicate_detector:mark_keep' member.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-light btn-sm">Keep This</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    {% include 'includes/_empty_state.html' with icon='bi-files' title='No duplicate groups found' description='Upload or scan multiple files to detect exact SHA-256 or visually similar duplicates.' action_url='/scanner/' action_label='Open Scan Center' %}
+{% endif %}
+{% endblock %}

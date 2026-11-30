@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Reports — DeepRecover AI{% endblock %}
+{% block page_title %}PDF Audit Reports{% endblock %}
+
+{% block content %}
+<div class="dr-card p-4 mb-4">
+    <h5 class="fw-semibold mb-3">Generate New PDF Report</h5>
+    <form method="post" action="{% url 'reports:create' %}" class="row g-2 align-items-end">
+        {% csrf_token %}
+        <div class="col-md-8">
+            <label class="form-label small text-secondary">Scope</label>
+            <select name="scan_id" class="form-select">
+                <option value="">All Scanned &amp; Exported Files</option>
+                {% for s in scans %}
+                    <option value="{{ s.id }}">Scan #{{ s.id }} — {{ s.get_source_type_display }} ({{ s.total_files }} files)</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4 d-grid">
+            <button type="submit" class="btn btn-dr-primary">
+                <i class="bi bi-file-earmark-pdf me-1"></i> Generate PDF Report
+            </button>
+        </div>
+    </form>
+</div>
+
+{% if reports %}
+    <div class="dr-card p-4">
+        <h5 class="fw-semibold mb-3">Generated Reports</h5>
+        <div class="table-responsive">
+            <table class="table table-dr table-hover align-middle mb-0 small">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Total</th>
+                        <th>Valid</th>
+                        <th>Issues</th>
+                        <th>Exported</th>
+                        <th>Created</th>
+                        <th>Download</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reports %}
+                        <tr>
+                            <td class="fw-semibold">{{ r.title }}</td>
+                            <td>{{ r.total_files }}</td>
+                            <td class="text-success">{{ r.valid_files }}</td>
+                            <td class="text-danger">{{ r.corrupted_files }}</td>
+                            <td class="text-info">{{ r.exported_files }}</td>
+                            <td class="text-secondary">{{ r.created_at|date:"M d, Y H:i" }}</td>
+                            <td>
+                                <a href="{% url 'reports:download' r.id %}" class="btn btn-outline-info btn-sm">
+                                    <i class="bi bi-download me-1"></i> PDF
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    {% include 'includes/_empty_state.html' with icon='bi-file-earmark-pdf' title='No PDF reports generated yet' description='Click "Generate PDF Report" above to create a downloadable audit summary.' %}
+{% endif %}
+{% endblock %}

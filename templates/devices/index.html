@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Device Connection — DeepRecover AI{% endblock %}
+{% block page_title %}Device Connection{% endblock %}
+
+{% block content %}
+<div class="dr-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h4 class="fw-semibold mb-1">Authorized Android Device Detection</h4>
+            <p class="text-secondary small mb-0">{{ detection_message }}</p>
+        </div>
+        <a href="{% url 'devices:index' %}" class="btn btn-outline-info btn-sm">
+            <i class="bi bi-arrow-clockwise me-1"></i> Refresh Devices
+        </a>
+    </div>
+
+    {% if not adb_installed %}
+        <div class="alert alert-warning small mb-3">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            ADB is not detected on PATH. You can still use <a href="{% url 'scanner:index' %}" class="alert-link">Manual Upload or SD Card Folder Scan</a>.
+        </div>
+    {% endif %}
+
+    {% if detected_devices %}
+        <div class="row g-3">
+            {% for dev in detected_devices %}
+                <div class="col-md-6">
+                    <div class="dr-card p-3 border border-secondary border-opacity-25">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h6 class="fw-bold mb-0">{{ dev.model }}</h6>
+                                <small class="text-secondary">Serial: {{ dev.serial_masked }} | Android {{ dev.android_version|default:"Unknown" }}</small>
+                            </div>
+                            {% if dev.authorized %}
+                                <span class="badge bg-success">Authorized</span>
+                            {% else %}
+                                <span class="badge bg-danger">{{ dev.state }}</span>
+                            {% endif %}
+                        </div>
+                        {% if dev.authorized and dev.accessible_folders %}
+                            <form method="post" action="{% url 'devices:import_folder' %}" data-loading="Importing accessible folder via ADB...">
+                                {% csrf_token %}
+                                <input type="hidden" name="serial" value="{{ dev.serial }}">
+                                <div class="mb-2">
+                                    <label class="form-label small">Select Accessible Media Folder</label>
+                                    <select name="remote_folder" class="form-select form-select-sm">
+                                        {% for folder in dev.accessible_folders %}
+                                            <option value="{{ folder }}">{{ folder }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" name="user_consent" id="consent_{{ forloop.counter }}" required>
+                                    <label class="form-check-label small text-secondary" for="consent_{{ forloop.counter }}">
+                                        I authorize DeepRecover AI to read and import files from this accessible media folder.
+                                    </label>
+                                </div>
+                                <button type="submit" class="btn btn-dr-primary btn-sm">Import Selected Folder</button>
+                            </form>
+                        {% elif not dev.authorized %}
+                            <p class="text-warning small mb-0">Accept the USB Debugging prompt on your Android screen, then click Refresh.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        {% include 'includes/_empty_state.html' with icon='bi-usb-plug' title='No authorized USB device detected' description='Connect your Android device with USB Debugging enabled, or use Manual Upload / SD Card scanning in the Scan Center.' action_url='/scanner/' action_label='Use Manual Upload' %}
+    {% endif %}
+</div>
+{% endblock %}

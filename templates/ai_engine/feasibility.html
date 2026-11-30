@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Recovery Feasibility Checker — DeepRecover AI{% endblock %}
+{% block page_title %}Recovery Feasibility Checker{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="dr-card p-4">
+            <h5 class="fw-semibold mb-3">Evaluate Storage &amp; File Conditions</h5>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small">Storage Source</label>
+                    <select name="storage_source" class="form-select">
+                        {% for val, label in storage_choices %}
+                            <option value="{{ val }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small">Android Version (if applicable)</label>
+                    <input type="text" name="android_version" class="form-control" placeholder="e.g. 13 or 14">
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="is_accessible" id="is_accessible">
+                    <label class="form-check-label small" for="is_accessible">File is still visible/accessible</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="has_backup" id="has_backup">
+                    <label class="form-check-label small" for="has_backup">A backup copy or archive exists</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="is_sdcard" id="is_sdcard">
+                    <label class="form-check-label small" for="is_sdcard">Stored on an SD / memory card</label>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="is_damaged" id="is_damaged">
+                    <label class="form-check-label small" for="is_damaged">File appears damaged or truncated</label>
+                </div>
+                <button type="submit" class="btn btn-dr-primary w-100">Assess Feasibility</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        {% if latest %}
+            <div class="dr-card p-4 mb-4 border-info border-opacity-50">
+                <span class="badge bg-info bg-opacity-25 text-info mb-2">Latest Assessment</span>
+                <h4 class="fw-bold">{{ latest.get_category_display }}</h4>
+                <p class="text-secondary mb-0">{{ latest.explanation }}</p>
+            </div>
+        {% endif %}
+
+        <div class="dr-card p-4">
+            <h6 class="fw-semibold mb-3">Previous Assessments</h6>
+            {% if history %}
+                <ul class="list-group list-group-flush">
+                    {% for item in history %}
+                        <li class="list-group-item bg-transparent text-light border-secondary border-opacity-25 px-0">
+                            <div class="d-flex justify-content-between">
+                                <strong>{{ item.get_category_display }}</strong>
+                                <small class="text-secondary">{{ item.created_at|date:"M d, H:i" }}</small>
+                            </div>
+                            <p class="small text-secondary mb-0 mt-1">{{ item.explanation }}</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-secondary small mb-0">Submit the form to evaluate recovery feasibility.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

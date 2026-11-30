@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — DeepRecover AI{% endblock %}
+{% block page_title %}Main Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="dr-card dr-stat-card p-3">
+            <div class="text-secondary small">Total Scanned</div>
+            <div class="fs-3 fw-bold mt-1">{{ stats.total_scanned }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="dr-card dr-stat-card p-3">
+            <div class="text-secondary small">Photos Found</div>
+            <div class="fs-3 fw-bold text-info mt-1">{{ stats.photos_found }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="dr-card dr-stat-card p-3">
+            <div class="text-secondary small">Videos Found</div>
+            <div class="fs-3 fw-bold text-primary mt-1">{{ stats.videos_found }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="dr-card dr-stat-card p-3">
+            <div class="text-secondary small">Valid Files</div>
+            <div class="fs-3 fw-bold text-success mt-1">{{ stats.valid_files }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="dr-card dr-stat-card p-3">
+            <div class="text-secondary small">Corrupted / Issues</div>
+            <div class="fs-3 fw-bold text-danger mt-1">{{ stats.corrupted_files }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="dr-card dr-stat-card p-3">
+            <div class="text-secondary small">Duplicates</div>
+            <div class="fs-3 fw-bold text-warning mt-1">{{ stats.duplicate_files }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="dr-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0 fw-semibold">Recent Scan Activity</h5>
+                <a href="{% url 'reports:history' %}" class="btn btn-outline-secondary btn-sm">View All</a>
+            </div>
+            {% if recent_scans %}
+                <div class="table-responsive">
+                    <table class="table table-dr table-hover align-middle mb-0 small">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Source</th>
+                                <th>Status</th>
+                                <th>Photos / Videos</th>
+                                <th>Valid / Issues</th>
+                                <th>Started</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for scan in recent_scans %}
+                                <tr>
+                                    <td>#{{ scan.id }}</td>
+                                    <td>{{ scan.get_source_type_display }}<br><span class="text-secondary">{{ scan.source_label|truncatechars:35 }}</span></td>
+                                    <td><span class="badge bg-primary bg-opacity-25 text-info">{{ scan.get_status_display }}</span></td>
+                                    <td>{{ scan.photos_found }} / {{ scan.videos_found }}</td>
+                                    <td><span class="text-success">{{ scan.valid_files }}</span> / <span class="text-danger">{{ scan.corrupted_files }}</span></td>
+                                    <td class="text-secondary">{{ scan.started_at|date:"M d, H:i" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                {% include 'includes/_empty_state.html' with icon='bi-search' title='No scans run yet' description='Upload media files, scan an SD card, or connect an authorized Android device in the Scan Center.' action_url='/scanner/' action_label='Open Scan Center' %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="dr-card p-4 h-100">
+            <h5 class="mb-3 fw-semibold">Storage Source Summary</h5>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item bg-transparent text-light border-secondary border-opacity-25 d-flex justify-content-between px-0">
+                    <span><i class="bi bi-upload me-2 text-info"></i>Manual Uploads</span>
+                    <span class="badge bg-secondary">{{ source_map.upload|default:0 }}</span>
+                </li>
+                <li class="list-group-item bg-transparent text-light border-secondary border-opacity-25 d-flex justify-content-between px-0">
+                    <span><i class="bi bi-folder me-2 text-primary"></i>Accessible Folders</span>
+                    <span class="badge bg-secondary">{{ source_map.local_folder|default:0 }}</span>
+                </li>
+                <li class="list-group-item bg-transparent text-light border-secondary border-opacity-25 d-flex justify-content-between px-0">
+                    <span><i class="bi bi-sd-card me-2 text-warning"></i>SD / Memory Cards</span>
+                    <span class="badge bg-secondary">{{ source_map.sdcard|default:0 }}</span>
+                </li>
+                <li class="list-group-item bg-transparent text-light border-secondary border-opacity-25 d-flex justify-content-between px-0">
+                    <span><i class="bi bi-phone me-2 text-info"></i>Android (ADB)</span>
+                    <span class="badge bg-secondary">{{ source_map.adb|default:0 }}</span>
+                </li>
+                <li class="list-group-item bg-transparent text-light border-secondary border-opacity-25 d-flex justify-content-between px-0">
+                    <span><i class="bi bi-archive me-2 text-success"></i>Backup Archives</span>
+                    <span class="badge bg-secondary">{{ source_map.backup|default:0 }}</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

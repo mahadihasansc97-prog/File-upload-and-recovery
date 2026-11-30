@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Settings — DeepRecover AI{% endblock %}
+{% block page_title %}Settings &amp; Preferences{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="dr-card p-4">
+            <h4 class="fw-semibold mb-3">User Profile, Scan &amp; Privacy Settings</h4>
+            <form method="post">
+                {% csrf_token %}
+                <h6 class="text-info mb-3">Account Information</h6>
+                {% for field in user_form %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <hr class="border-secondary border-opacity-25 my-4">
+                <h6 class="text-info mb-3">Storage, Scan &amp; Privacy Preferences</h6>
+                {% for field in profile_form %}
+                    {% if field.field.widget.input_type == 'checkbox' %}
+                        <div class="form-check mb-2">
+                            {{ field }}
+                            <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        </div>
+                    {% else %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                <button type="submit" class="btn btn-dr-primary mt-3">Save Settings</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="dr-card p-4">
+            <h5 class="fw-semibold mb-2">Temporary Files</h5>
+            <p class="text-secondary small">
+                Current temporary workspace size: <strong>{{ temp_size_kb }} KB</strong>
+            </p>
+            <form method="post" action="{% url 'accounts:clear_temp' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-warning btn-sm">
+                    <i class="bi bi-trash me-1"></i> Clear Temporary Files
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

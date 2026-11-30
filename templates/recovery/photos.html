@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Photo Recovery Center — DeepRecover AI{% endblock %}
+{% block page_title %}Photo Recovery Center{% endblock %}
+
+{% block content %}
+<div class="dr-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small text-secondary">Search Filename</label>
+            <input type="text" name="q" class="form-control form-control-sm" value="{{ filters.q }}" placeholder="e.g. IMG_2026">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-secondary">Format</label>
+            <select name="format" class="form-select form-select-sm">
+                <option value="">All Formats</option>
+                {% for f in formats %}
+                    <option value="{{ f }}" {% if filters.format == f %}selected{% endif %}>{{ f }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-secondary">Min Size (KB)</label>
+            <input type="number" name="min_kb" class="form-control form-control-sm" value="{{ filters.min_kb }}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-secondary">Max Size (KB)</label>
+            <input type="number" name="max_kb" class="form-control form-control-sm" value="{{ filters.max_kb }}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-secondary">From Date</label>
+            <input type="date" name="date_from" class="form-control form-control-sm" value="{{ filters.date_from }}">
+        </div>
+        <div class="col-md-1 d-grid">
+            <button type="submit" class="btn btn-dr-primary btn-sm">Filter</button>
+        </div>
+    </form>
+</div>
+
+{% if photos %}
+<form method="post" action="{% url 'recovery:export_selected' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next_page" value="recovery:photos">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="selectAllMedia">
+            <label class="form-check-label small" for="selectAllMedia">Select All Visible</label>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" name="export_action" value="folder" class="btn btn-outline-info btn-sm">
+                <i class="bi bi-folder-symlink me-1"></i> Export to Safe Folder
+            </button>
+            <button type="submit" name="export_action" value="zip" class="btn btn-dr-primary btn-sm">
+                <i class="bi bi-file-earmark-zip me-1"></i> Download Selected (.zip)
+            </button>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        {% for photo in photos %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="dr-card p-2 h-100 d-flex flex-column">
+                    <div class="position-relative mb-2">
+                        <input type="checkbox" name="file_ids" value="{{ photo.id }}" class="form-check-input media-select-checkbox position-absolute top-0 start-0 m-2" style="z-index: 2;">
+                        {% if photo.thumbnail %}
+                            <img src="{{ photo.thumbnail.url }}" alt="{{ photo.original_filename }}" class="dr-thumb">
+                        {% else %}
+                            <div class="dr-thumb d-flex align-items-center justify-content-center text-secondary">
+                                <i class="bi bi-image-alt fs-2"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="small fw-semibold text-truncate" title="{{ photo.original_filename }}">{{ photo.original_filename }}</div>
+                    <div class="d-flex justify-content-between align-items-center mt-1 small text-secondary">
+                        <span>{{ photo.detected_format }}</span>
+                        <span>{{ photo.file_size|filesizeformat }}</span>
+                    </div>
+                    <div class="mt-2 d-flex flex-wrap gap-1">
+                        {% if photo.is_backup_copy %}
+                            <span class="badge bg-info bg-opacity-25 text-info">Backup Copy</span>
+                        {% else %}
+                            <span class="badge bg-secondary bg-opacity-25 text-light">Accessible File</span>
+                        {% endif %}
+                        {% if photo.integrity.status == 'valid' %}
+                            <span class="badge bg-success bg-opacity-25 text-success">Valid</span>
+                        {% else %}
+                            <span class="badge bg-danger bg-opacity-25 text-danger">{{ photo.integrity.get_status_display }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</form>
+{% else %}
+    {% include 'includes/_empty_state.html' with icon='bi-images' title='No photos discovered yet' description='Upload photos or scan an accessible folder/backup archive in the Scan Center.' action_url='/scanner/' action_label='Go to Scan Center' %}
+{% endif %}
+
+{% if export_history %}
+<div class="dr-card p-4">
+    <h6 class="fw-semibold mb-3">Recent Photo Export History</h6>
+    <div class="table-responsive">
+        <table class="table table-dr table-sm mb-0 small">
+            <thead><tr><th>Filename</th><th>Destination</th><th>Status</th><th>Notes</th><th>Date</th></tr></thead>
+            <tbody>
+                {% for rec in export_history %}
+                    <tr>
+                        <td>{{ rec.exported_filename }}</td>
+                        <td class="text-secondary">{{ rec.export_destination|truncatechars:40 }}</td>
+                        <td><span class="badge bg-success">{{ rec.get_status_display }}</span></td>
+                        <td class="text-secondary">{{ rec.notes }}</td>
+                        <td class="text-secondary">{{ rec.exported_at|date:"M d, H:i" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

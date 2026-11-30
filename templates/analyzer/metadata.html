@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Metadata Analyzer — DeepRecover AI{% endblock %}
+{% block page_title %}Metadata Analyzer{% endblock %}
+
+{% block content %}
+{% if files %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="dr-card p-3">
+            <h6 class="fw-semibold mb-3">Scanned Media Files</h6>
+            <div class="list-group list-group-flush" style="max-height: 520px; overflow-y: auto;">
+                {% for f in files %}
+                    <a href="?file_id={{ f.id }}" class="list-group-item list-group-item-action bg-transparent text-light border-secondary border-opacity-25 {% if selected_file.id == f.id %}active{% endif %}">
+                        <div class="small fw-semibold text-truncate">{{ f.original_filename }}</div>
+                        <small class="text-secondary">{{ f.detected_format }} • {{ f.file_size|filesizeformat }}</small>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        {% if selected_file %}
+            <div class="dr-card p-4">
+                <h5 class="fw-semibold mb-3">{{ selected_file.original_filename }}</h5>
+                <div class="row g-3 small mb-4">
+                    <div class="col-sm-6"><strong>Format:</strong> {{ selected_file.detected_format }}</div>
+                    <div class="col-sm-6"><strong>Size:</strong> {{ selected_file.file_size|filesizeformat }}</div>
+                    <div class="col-sm-6"><strong>Dimensions:</strong> {{ selected_file.metadata.width|default:"—" }} x {{ selected_file.metadata.height|default:"—" }}</div>
+                    <div class="col-sm-6"><strong>Resolution:</strong> {{ selected_file.metadata.resolution_label|default:"Not available" }}</div>
+                    <div class="col-sm-6"><strong>Duration:</strong> {% if selected_file.metadata.duration_seconds %}{{ selected_file.metadata.duration_seconds }}s{% else %}N/A{% endif %}</div>
+                    <div class="col-sm-6"><strong>SHA-256:</strong> <span class="text-secondary">{{ selected_file.sha256_hash|truncatechars:24 }}</span></div>
+                </div>
+
+                <h6 class="fw-semibold mb-2">EXIF / Stream Metadata</h6>
+                {% if selected_file.metadata.exif_data %}
+                    <div class="table-responsive">
+                        <table class="table table-dr table-sm small mb-0">
+                            <tbody>
+                                {% for k, v in selected_file.metadata.exif_data.items %}
+                                    <tr><th class="text-secondary" style="width: 35%;">{{ k }}</th><td>{{ v }}</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-secondary small mb-0">No EXIF metadata present. Missing metadata does not necessarily mean the file is invalid.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+    {% include 'includes/_empty_state.html' with icon='bi-info-circle' title='No files available for metadata inspection' description='Scan or upload photos and videos first.' action_url='/scanner/' action_label='Open Scan Center' %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+<div class="dr-card p-5 text-center my-3">
+    <div class="dr-icon-box bg-primary bg-opacity-10 text-primary mx-auto mb-3">
+        <i class="bi {{ icon|default:'bi-inbox' }} fs-4"></i>
+    </div>
+    <h5 class="fw-semibold">{{ title|default:"Nothing here yet" }}</h5>
+    <p class="text-secondary small mx-auto mb-3" style="max-width: 480px;">
+        {{ description|default:"Run a scan or upload media files to populate this section." }}
+    </p>
+    {% if action_url %}
+        <a href="{{ action_url }}" class="btn btn-dr-primary btn-sm">{{ action_label|default:"Get Started" }}</a>
+    {% endif %}
+</div>

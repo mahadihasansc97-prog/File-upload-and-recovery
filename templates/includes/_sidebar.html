@@ -1,0 +1,58 @@
+<aside id="drSidebar" class="dr-sidebar">
+    <a href="{% url 'dashboard:home' %}" class="dr-brand">
+        <span class="dr-brand-icon"><i class="bi bi-shield-check"></i></span>
+        <div>
+            <div class="fw-bold lh-1">DeepRecover AI</div>
+            <small class="text-secondary" style="font-size: 0.72rem;">Media Recovery &amp; Analysis</small>
+        </div>
+    </a>
+
+    <div class="overflow-y-auto flex-grow-1 pb-4">
+        <div class="dr-nav-section">Overview</div>
+        <a href="{% url 'dashboard:home' %}" class="dr-nav-link {% if request.resolver_match.view_name == 'dashboard:home' %}active{% endif %}">
+            <i class="bi bi-grid-1x2"></i> Dashboard
+        </a>
+        <a href="{% url 'devices:index' %}" class="dr-nav-link {% if request.resolver_match.app_name == 'devices' %}active{% endif %}">
+            <i class="bi bi-phone"></i> Device Connection
+        </a>
+        <a href="{% url 'scanner:index' %}" class="dr-nav-link {% if request.resolver_match.app_name == 'scanner' %}active{% endif %}">
+            <i class="bi bi-search"></i> Scan Center
+        </a>
+
+        <div class="dr-nav-section">Recovery Centers</div>
+        <a href="{% url 'recovery:photos' %}" class="dr-nav-link {% if request.resolver_match.view_name == 'recovery:photos' %}active{% endif %}">
+            <i class="bi bi-images"></i> Photo Recovery
+        </a>
+        <a href="{% url 'recovery:videos' %}" class="dr-nav-link {% if request.resolver_match.view_name == 'recovery:videos' %}active{% endif %}">
+            <i class="bi bi-film"></i> Video Recovery
+        </a>
+
+        <div class="dr-nav-section">Diagnostics &amp; AI</div>
+        <a href="{% url 'ai_engine:index' %}" class="dr-nav-link {% if request.resolver_match.view_name == 'ai_engine:index' %}active{% endif %}">
+            <i class="bi bi-cpu"></i> AI Analysis
+        </a>
+        <a href="{% url 'media_analyzer:integrity' %}" class="dr-nav-link {% if request.resolver_match.view_name == 'media_analyzer:integrity' %}active{% endif %}">
+            <i class="bi bi-file-earmark-check"></i> Integrity Checker
+        </a>
+        <a href="{% url 'duplicate_detector:index' %}" class="dr-nav-link {% if request.resolver_match.app_name == 'duplicate_detector' %}active{% endif %}">
+            <i class="bi bi-files"></i> Duplicate Detection
+        </a>
+        <a href="{% url 'media_analyzer:metadata' %}" class="dr-nav-link {% if request.resolver_match.view_name == 'media_analyzer:metadata' %}active{% endif %}">
+            <i class="bi bi-info-circle"></i> Metadata Analyzer
+        </a>
+        <a href="{% url 'ai_engine:feasibility' %}" class="dr-nav-link {% if request.resolver_match.view_name == 'ai_engine:feasibility' %}active{% endif %}">
+            <i class="bi bi-clipboard2-pulse"></i> Feasibility Checker
+        </a>
+
+        <div class="dr-nav-section">Logs &amp; Account</div>
+        <a href="{% url 'reports:history' %}" class="dr-nav-link {% if request.resolver_match.view_name == 'reports:history' %}active{% endif %}">
+            <i class="bi bi-clock-history"></i> Scan History
+        </a>
+        <a href="{% url 'reports:index' %}" class="dr-nav-link {% if request.resolver_match.view_name == 'reports:index' %}active{% endif %}">
+            <i class="bi bi-file-earmark-pdf"></i> Reports
+        </a>
+        <a href="{% url 'accounts:profile' %}" class="dr-nav-link {% if request.resolver_match.view_name == 'accounts:profile' %}active{% endif %}">
+            <i class="bi bi-gear"></i> Settings
+        </a>
+    </div>
+</aside>
